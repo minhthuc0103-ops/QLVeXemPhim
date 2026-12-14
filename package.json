@@ -1,0 +1,19 @@
+{
+  "name": "ql-ve-xem-phim",
+  "version": "0.1.0",
+  "description": "Đề tài 11 - Quản lý vé xem phim với MariaDB",
+  "main": "src/app.js",
+  "private": true,
+  "scripts": {
+    "start": "node src/app.js",
+    "dev": "node --watch src/app.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^16.4.5",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "express-session": "^1.18.1",
+    "mysql2": "^3.11.5"
+  }
+}

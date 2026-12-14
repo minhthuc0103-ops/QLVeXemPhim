@@ -1,0 +1,16 @@
+<%- include('../partials/header') %>
+<h1><%= phim.TenPhim %></h1>
+<p class="muted"><%= phim.ThoiLuong %> phút · <%= phim.DoTuoi %></p>
+<h2>Chọn suất chiếu</h2>
+<% if (suat.length === 0) { %>
+  <p class="muted">Phim chưa có suất chiếu.</p>
+<% } %>
+<div class="grid">
+  <% suat.forEach(s => { %>
+    <a class="card link" href="/dat-ve/suat/<%= s.MaSuat %>">
+      <strong><%= s.NgayChieu %> · <%= s.GioBatDau.slice(0, 5) %></strong>
+      <span class="muted"><%= s.TenPhong %> · <%= Number(s.GiaVe).toLocaleString('vi-VN') %>đ</span>
+    </a>
+  <% }) %>
+</div>
+<%- include('../partials/footer') %>

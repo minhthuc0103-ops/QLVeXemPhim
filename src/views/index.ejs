@@ -1,0 +1,17 @@
+<%- include('partials/header') %>
+<h1>Phim đang và sắp chiếu</h1>
+<div class="grid">
+  <% phim.forEach(p => { %>
+    <div class="card">
+      <h3><%= p.TenPhim %></h3>
+      <p class="muted"><%= p.TenTheLoai %> · <%= p.ThoiLuong %> phút · <%= p.DoTuoi %></p>
+      <p><%= p.MoTa %></p>
+      <% if (p.TrangThai === 'DangChieu') { %>
+        <a class="btn" href="/dat-ve/phim/<%= p.MaPhim %>">Đặt vé</a>
+      <% } else { %>
+        <span class="tag">Sắp chiếu <%= p.NgayKhoiChieu %></span>
+      <% } %>
+    </div>
+  <% }) %>
+</div>
+<%- include('partials/footer') %>
