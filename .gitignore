@@ -1,3 +1,9 @@
-node_modules/
-.env
+# Visual Studio / .NET
+bin/
+obj/
+.vs/
+*.user
+*.suo
+
+# Sao lưu CSDL
 backup/*.sql

@@ -23,7 +23,7 @@
 3.4. View, Function doanh thu; Phân quyền user (ROLE); Backup/Restore — *Hoàng*
 
 ## Chương 4. Xây dựng ứng dụng & Demo — *Hoàng*
-4.1. Công nghệ sử dụng (Node.js, Express, EJS, mysql2)
+4.1. Công nghệ sử dụng (C# Windows Forms .NET 8, MySqlConnector, Visual Studio)
 4.2. Giao diện các chức năng (ảnh chụp màn hình)
 4.3. Kịch bản demo
 
