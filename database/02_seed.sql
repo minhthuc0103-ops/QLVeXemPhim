@@ -27,12 +27,14 @@ JOIN h ON h.i <= p.SoHang
 JOIN c ON c.j <= p.SoCot
 ORDER BY p.MaPhong, h.i, c.j;
 
+-- Ngày chiếu tính theo ngày nạp dữ liệu (2-3 ngày tới) để lúc demo suất chiếu chưa bắt đầu,
+-- vì procedure đặt / hủy vé không cho thao tác với suất đã chiếu.
 INSERT INTO SuatChieu (MaPhim, MaPhong, NgayChieu, GioBatDau, GiaVe) VALUES
-(1, 1, '2026-12-20', '09:00', 75000),
-(1, 1, '2026-12-20', '19:30', 90000),
-(2, 2, '2026-12-20', '10:00', 70000),
-(3, 2, '2026-12-20', '21:00', 95000),
-(2, 1, '2026-12-21', '14:00', 70000);
+(1, 1, CURDATE() + INTERVAL 2 DAY, '09:00', 75000),
+(1, 1, CURDATE() + INTERVAL 2 DAY, '19:30', 90000),
+(2, 2, CURDATE() + INTERVAL 2 DAY, '10:00', 70000),
+(3, 2, CURDATE() + INTERVAL 2 DAY, '21:00', 95000),
+(2, 1, CURDATE() + INTERVAL 3 DAY, '14:00', 70000);
 
 INSERT INTO NhanVien (HoTen, SDT, ChucVu, NgayVaoLam) VALUES
 ('Quản Lý Mẫu', '0900000001', 'QuanLy', '2025-01-01'),

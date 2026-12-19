@@ -21,7 +21,7 @@ namespace QLVeXemPhim.Forms.Phim
             cboPhong.DisplayMember = "TenPhong";
             cboPhong.ValueMember = "MaPhong";
 
-            dtpLoc.Value = new DateTime(2026, 12, 20);   // ngày có dữ liệu mẫu; đổi thành DateTime.Today khi chạy thật
+            dtpLoc.Value = DateTime.Today.AddDays(2);   // dữ liệu mẫu có suất chiếu vào 2 ngày tới
             TaiDanhSach();
         }
 

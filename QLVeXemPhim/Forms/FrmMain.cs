@@ -26,6 +26,7 @@ namespace QLVeXemPhim.Forms
             //   khach    : chỉ đặt vé
             mnuPhim.Visible = Phien.LaAdmin || Phien.LaNhanVien;
             mnuQuanTri.Visible = Phien.LaAdmin;
+            mnuKhachHang.Visible = Phien.LaAdmin || Phien.LaNhanVien;
         }
 
         /// <summary>Mở form con trong form chính; nếu đã mở rồi thì đưa lên trên.</summary>
@@ -46,6 +47,7 @@ namespace QLVeXemPhim.Forms
         // ----- Bán vé (Thức) -----
         private void mnuDatVe_Click(object sender, EventArgs e) => MoForm<FrmDatVe>();
         private void mnuThanhToan_Click(object sender, EventArgs e) => MoForm<FrmThanhToan>();
+        private void mnuKhachHang_Click(object sender, EventArgs e) => MoForm<FrmKhachHang>();
 
         // ----- Quản trị (Hoàng) -----
         private void mnuTaiKhoan_Click(object sender, EventArgs e) => MoForm<FrmTaiKhoan>();

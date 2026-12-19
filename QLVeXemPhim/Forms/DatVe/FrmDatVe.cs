@@ -1,15 +1,18 @@
+using System.Data;
+using MySqlConnector;
 using QLVeXemPhim.Data;
 
 namespace QLVeXemPhim.Forms.DatVe
 {
     // MODULE ĐẶT VÉ & THANH TOÁN — Tô Minh Thức
-    // Luồng: chọn phim -> chọn suất -> bấm ghế trên sơ đồ -> chọn khách -> Đặt vé
+    // Luồng: chọn phim -> chọn suất -> bấm ghế trên sơ đồ -> chọn khách -> Đặt vé -> Thanh toán
     public partial class FrmDatVe : Form
     {
         private int _maSuat;
-        private decimal _giaVe;
         private readonly HashSet<int> _gheDangChon = new();
         private readonly HashSet<int> _gheVip = new();
+        private readonly Dictionary<int, decimal> _giaGhe = new();   // giá từng ghế (đã gồm phụ thu) lấy từ fn_GiaVe
+        private readonly ToolTip _tip = new();
 
         private static readonly Color MauTrong = Color.Gainsboro;
         private static readonly Color MauVip = Color.NavajoWhite;
@@ -28,36 +31,65 @@ namespace QLVeXemPhim.Forms.DatVe
             cboPhim.ValueMember = "MaPhim";
             cboPhim.SelectedIndexChanged += cboPhim_SelectedIndexChanged;
 
-            cboKhachHang.DataSource = Db.Query("SELECT MaKH, CONCAT(HoTen, ' - ', SDT) AS HienThi FROM KhachHang ORDER BY HoTen");
-            cboKhachHang.DisplayMember = "HienThi";
-            cboKhachHang.ValueMember = "MaKH";
-            // Khách tự đặt thì khóa ô chọn khách
-            if (Phien.VaiTro == "khach" && Phien.MaKH.HasValue)
+            TaiKhachHang();
+            // Khách tự đặt: khóa ô chọn khách, ẩn nút thêm khách
+            if (Phien.VaiTro == "khach")
             {
-                cboKhachHang.SelectedValue = Phien.MaKH.Value;
+                cboKhachHang.SelectedValue = Phien.MaKH ?? 0;
                 cboKhachHang.Enabled = false;
+                btnThemKhach.Visible = false;
             }
 
             TaiSuatChieu();
+        }
+
+        private void TaiKhachHang(int? chonMaKH = null)
+        {
+            cboKhachHang.DataSource = Db.Query("SELECT MaKH, CONCAT(HoTen, ' - ', COALESCE(SDT, '')) AS HienThi FROM KhachHang ORDER BY HoTen");
+            cboKhachHang.DisplayMember = "HienThi";
+            cboKhachHang.ValueMember = "MaKH";
+            if (chonMaKH.HasValue) cboKhachHang.SelectedValue = chonMaKH.Value;
         }
 
         private void cboPhim_SelectedIndexChanged(object sender, EventArgs e) => TaiSuatChieu();
 
         private void TaiSuatChieu()
         {
-            if (cboPhim.SelectedValue is not int maPhim) return;
-            dgvSuat.DataSource = Db.Query("CALL sp_TimSuatChieuTheoPhim(@ma)", Db.P("@ma", maPhim));
+            _maSuat = 0;
             pnlGhe.Controls.Clear();
             _gheDangChon.Clear();
             CapNhatTongTien();
+            if (cboPhim.SelectedValue is not int maPhim) return;
+
+            // Chỉ hiện suất chưa chiếu
+            var suat = Db.Query(
+                @"SELECT s.MaSuat, pc.TenPhong AS Phong, s.NgayChieu AS Ngay, s.GioBatDau AS Gio, s.GiaVe AS Gia,
+                         pc.SoHang * pc.SoCot
+                           - (SELECT COUNT(*) FROM Ve v WHERE v.MaSuat = s.MaSuat AND v.TrangThai = 'DaDat') AS ConTrong
+                  FROM SuatChieu s JOIN PhongChieu pc ON pc.MaPhong = s.MaPhong
+                  WHERE s.MaPhim = @phim AND TIMESTAMP(s.NgayChieu, s.GioBatDau) > NOW()
+                  ORDER BY s.NgayChieu, s.GioBatDau",
+                Db.P("@phim", maPhim));
+            dgvSuat.DataSource = suat;
+            dgvSuat.Columns["MaSuat"].Visible = false;
+            dgvSuat.Columns["Ngay"].DefaultCellStyle.Format = "dd/MM";
+            dgvSuat.Columns["Gio"].DefaultCellStyle.Format = @"hh\:mm";
+            dgvSuat.Columns["Gia"].DefaultCellStyle.Format = "N0";
+            dgvSuat.Columns["ConTrong"].HeaderText = "Trống";
+
+            if (suat.Rows.Count > 0) ChonSuat(0);
         }
 
         private void dgvSuat_CellClick(object sender, DataGridViewCellEventArgs e)
         {
-            if (e.RowIndex < 0) return;
-            var r = dgvSuat.Rows[e.RowIndex];
-            _maSuat = Convert.ToInt32(r.Cells["MaSuat"].Value);
-            _giaVe = Convert.ToDecimal(r.Cells["GiaVe"].Value);
+            if (e.RowIndex >= 0) ChonSuat(e.RowIndex);
+        }
+
+        private void ChonSuat(int dong)
+        {
+            dgvSuat.ClearSelection();
+            dgvSuat.Rows[dong].Selected = true;
+            _maSuat = Convert.ToInt32(dgvSuat.Rows[dong].Cells["MaSuat"].Value);
             VeSoDoGhe();
         }
 
@@ -66,11 +98,12 @@ namespace QLVeXemPhim.Forms.DatVe
         {
             _gheDangChon.Clear();
             _gheVip.Clear();
+            _giaGhe.Clear();
             pnlGhe.SuspendLayout();
             pnlGhe.Controls.Clear();
 
             var ghe = Db.Query(
-                @"SELECT g.MaGhe, g.Hang, g.So, g.LoaiGhe,
+                @"SELECT g.MaGhe, g.Hang, g.So, g.LoaiGhe, fn_GiaVe(@suat, g.MaGhe) AS Gia,
                          EXISTS(SELECT 1 FROM Ve v WHERE v.MaSuat = @suat AND v.MaGhe = g.MaGhe AND v.TrangThai = 'DaDat') AS DaDat
                   FROM Ghe g
                   WHERE g.MaPhong = (SELECT MaPhong FROM SuatChieu WHERE MaSuat = @suat)
@@ -78,18 +111,22 @@ namespace QLVeXemPhim.Forms.DatVe
                 Db.P("@suat", _maSuat));
 
             const int kichThuoc = 38, khoangCach = 4, lePhai = 30;
-            foreach (System.Data.DataRow r in ghe.Rows)
+            foreach (DataRow r in ghe.Rows)
             {
+                var maGhe = Convert.ToInt32(r["MaGhe"]);
                 var hang = r["Hang"].ToString()[0];
                 var so = Convert.ToInt32(r["So"]);
                 var daDat = Convert.ToInt32(r["DaDat"]) == 1;
-                var vip = r["LoaiGhe"].ToString() == "VIP";
-                if (vip) _gheVip.Add(Convert.ToInt32(r["MaGhe"]));
+                var loai = r["LoaiGhe"].ToString();
+                var vip = loai != "Thuong";
+                var gia = Convert.ToDecimal(r["Gia"]);
+                _giaGhe[maGhe] = gia;
+                if (vip) _gheVip.Add(maGhe);
 
                 var btn = new Button
                 {
                     Text = $"{hang}{so}",
-                    Tag = Convert.ToInt32(r["MaGhe"]),
+                    Tag = maGhe,
                     Size = new Size(kichThuoc, kichThuoc - 6),
                     Location = new Point(lePhai + (so - 1) * (kichThuoc + khoangCach), 10 + (hang - 'A') * (kichThuoc + khoangCach)),
                     FlatStyle = FlatStyle.Flat,
@@ -100,6 +137,7 @@ namespace QLVeXemPhim.Forms.DatVe
                 };
                 btn.FlatAppearance.BorderSize = 0;
                 btn.Click += Ghe_Click;
+                _tip.SetToolTip(btn, daDat ? $"{btn.Text} - đã có người đặt" : $"{btn.Text} - ghế {loai} - {gia:N0}đ");
                 pnlGhe.Controls.Add(btn);
             }
 
@@ -129,8 +167,15 @@ namespace QLVeXemPhim.Forms.DatVe
         {
             var tenGhe = pnlGhe.Controls.OfType<Button>().Where(b => _gheDangChon.Contains((int)b.Tag)).Select(b => b.Text);
             lblGheChon.Text = "Ghế đã chọn: " + (_gheDangChon.Count == 0 ? "(chưa chọn)" : string.Join(", ", tenGhe));
-            // TODO (Thức): ghế VIP cộng thêm phụ thu
-            lblTongTien.Text = $"Tổng tiền: {_gheDangChon.Count * _giaVe:N0}đ";
+            var tong = _gheDangChon.Sum(g => _giaGhe.TryGetValue(g, out var gia) ? gia : 0);
+            lblTongTien.Text = $"Tổng tiền: {tong:N0}đ";
+        }
+
+        private void btnThemKhach_Click(object sender, EventArgs e)
+        {
+            using var f = new FrmKhachHang(cheDoChon: true);
+            if (f.ShowDialog(this) == DialogResult.OK && f.MaKHDaChon.HasValue)
+                TaiKhachHang(f.MaKHDaChon.Value);
         }
 
         private void btnDatVe_Click(object sender, EventArgs e)
@@ -140,16 +185,54 @@ namespace QLVeXemPhim.Forms.DatVe
                 MessageBox.Show("Chọn suất chiếu và ít nhất 1 ghế", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
+            if (cboKhachHang.SelectedValue is not int maKH)
+            {
+                MessageBox.Show("Chọn khách hàng", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
 
-            // TODO (Thức): đặt vé trong 1 TRANSACTION
-            //   using var conn = Db.MoKetNoi();
-            //   using var tx = conn.BeginTransaction();
-            //   1. INSERT INTO HoaDon (MaKH, MaNV, TrangThai) VALUES (@kh, @nv, 'ChoThanhToan'); lấy MaHD = LAST_INSERT_ID()
-            //   2. Với mỗi ghế trong _gheDangChon: CALL sp_DatVe(@hd, @suat, @ghe)
-            //   3. tx.Commit();
-            //   catch (MySqlException ex) khi trigger báo trùng ghế (SQLSTATE 45000) -> tx.Rollback(), báo lỗi, VeSoDoGhe()
-            //   4. Mở FrmThanhToan với MaHD vừa tạo
-            MessageBox.Show("TODO (Thức): xử lý đặt vé", "Đang làm");
+            try
+            {
+                // Toàn bộ việc đặt vé nằm trong 1 TRANSACTION của procedure sp_DatNhieuVe:
+                // 1 ghế lỗi -> MariaDB ROLLBACK cả hóa đơn, không ghế nào bị giữ.
+                using var conn = Db.MoKetNoi();
+                using var cmd = new MySqlCommand("sp_DatNhieuVe", conn) { CommandType = CommandType.StoredProcedure };
+                cmd.Parameters.AddWithValue("p_MaKH", maKH);
+                cmd.Parameters.AddWithValue("p_MaNV", (object)Phien.MaNV ?? DBNull.Value);
+                cmd.Parameters.AddWithValue("p_MaSuat", _maSuat);
+                cmd.Parameters.AddWithValue("p_DsGhe", "[" + string.Join(",", _gheDangChon) + "]");
+                var outMaHD = new MySqlParameter("p_MaHD", MySqlDbType.Int32) { Direction = ParameterDirection.Output };
+                cmd.Parameters.Add(outMaHD);
+                cmd.ExecuteNonQuery();
+
+                var maHD = Convert.ToInt32(outMaHD.Value);
+                MessageBox.Show($"Đặt vé thành công!\nMã hóa đơn: {maHD}\n{lblTongTien.Text}", "Thành công",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                VeSoDoGhe();
+                MoThanhToan(maHD);
+            }
+            catch (MySqlException ex)
+            {
+                // Lỗi do trigger / procedure (SQLSTATE 45000) -> thông báo tiếng Việt đã viết sẵn trong SQL
+                MessageBox.Show("Đặt vé thất bại, toàn bộ giao dịch đã được hoàn tác.\n\n" + ex.Message, "Lỗi",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                VeSoDoGhe();   // vẽ lại vì có thể ghế vừa bị người khác đặt
+            }
+        }
+
+        private void MoThanhToan(int maHD)
+        {
+            var f = new FrmThanhToan(maHD);
+            if (MdiParent != null)
+            {
+                f.MdiParent = MdiParent;
+                f.WindowState = FormWindowState.Maximized;
+                f.Show();
+            }
+            else
+            {
+                f.ShowDialog(this);
+            }
         }
     }
 }
