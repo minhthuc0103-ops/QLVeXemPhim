@@ -26,6 +26,9 @@ namespace QLVeXemPhim.Forms.DatVe
             cboPhuongThuc = new ComboBox();
             btnThanhToan = new Button();
             btnHuyVe = new Button();
+            btnHuyHoaDon = new Button();
+            lblHoaDonCho = new Label();
+            cboHoaDonCho = new ComboBox();
             ((System.ComponentModel.ISupportInitialize)numMaHD).BeginInit();
             ((System.ComponentModel.ISupportInitialize)dgvVe).BeginInit();
             SuspendLayout();
@@ -115,6 +118,32 @@ namespace QLVeXemPhim.Forms.DatVe
             btnHuyVe.UseVisualStyleBackColor = true;
             btnHuyVe.Click += btnHuyVe_Click;
             //
+            // btnHuyHoaDon
+            //
+            btnHuyHoaDon.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+            btnHuyHoaDon.Enabled = false;
+            btnHuyHoaDon.Location = new Point(589, 436);
+            btnHuyHoaDon.Name = "btnHuyHoaDon";
+            btnHuyHoaDon.Size = new Size(150, 36);
+            btnHuyHoaDon.Text = "Hủy cả hóa đơn";
+            btnHuyHoaDon.UseVisualStyleBackColor = true;
+            btnHuyHoaDon.Click += btnHuyHoaDon_Click;
+            //
+            // lblHoaDonCho
+            //
+            lblHoaDonCho.AutoSize = true;
+            lblHoaDonCho.Location = new Point(370, 18);
+            lblHoaDonCho.Name = "lblHoaDonCho";
+            lblHoaDonCho.Text = "hoặc chọn hóa đơn chờ thanh toán";
+            //
+            // cboHoaDonCho
+            //
+            cboHoaDonCho.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboHoaDonCho.Location = new Point(620, 15);
+            cboHoaDonCho.Name = "cboHoaDonCho";
+            cboHoaDonCho.Size = new Size(245, 28);
+            cboHoaDonCho.SelectionChangeCommitted += cboHoaDonCho_SelectionChangeCommitted;
+            //
             // FrmThanhToan
             //
             AutoScaleDimensions = new SizeF(8F, 20F);
@@ -129,6 +158,9 @@ namespace QLVeXemPhim.Forms.DatVe
             Controls.Add(cboPhuongThuc);
             Controls.Add(btnThanhToan);
             Controls.Add(btnHuyVe);
+            Controls.Add(btnHuyHoaDon);
+            Controls.Add(lblHoaDonCho);
+            Controls.Add(cboHoaDonCho);
             Name = "FrmThanhToan";
             Text = "Thanh toán";
             Load += FrmThanhToan_Load;
@@ -149,5 +181,8 @@ namespace QLVeXemPhim.Forms.DatVe
         private ComboBox cboPhuongThuc;
         private Button btnThanhToan;
         private Button btnHuyVe;
+        private Button btnHuyHoaDon;
+        private Label lblHoaDonCho;
+        private ComboBox cboHoaDonCho;
     }
 }

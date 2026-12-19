@@ -26,6 +26,7 @@ namespace QLVeXemPhim.Forms.DatVe
             lblChuThich = new Label();
             lblKhachHang = new Label();
             cboKhachHang = new ComboBox();
+            btnThemKhach = new Button();
             lblGheChon = new Label();
             lblTongTien = new Label();
             btnDatVe = new Button();
@@ -108,6 +109,15 @@ namespace QLVeXemPhim.Forms.DatVe
             cboKhachHang.Name = "cboKhachHang";
             cboKhachHang.Size = new Size(300, 28);
             //
+            // btnThemKhach
+            //
+            btnThemKhach.Location = new Point(788, 415);
+            btnThemKhach.Name = "btnThemKhach";
+            btnThemKhach.Size = new Size(130, 32);
+            btnThemKhach.Text = "+ Khách mới";
+            btnThemKhach.UseVisualStyleBackColor = true;
+            btnThemKhach.Click += btnThemKhach_Click;
+            //
             // lblGheChon
             //
             lblGheChon.AutoSize = true;
@@ -150,6 +160,7 @@ namespace QLVeXemPhim.Forms.DatVe
             Controls.Add(lblChuThich);
             Controls.Add(lblKhachHang);
             Controls.Add(cboKhachHang);
+            Controls.Add(btnThemKhach);
             Controls.Add(lblGheChon);
             Controls.Add(lblTongTien);
             Controls.Add(btnDatVe);
@@ -172,6 +183,7 @@ namespace QLVeXemPhim.Forms.DatVe
         private Label lblChuThich;
         private Label lblKhachHang;
         private ComboBox cboKhachHang;
+        private Button btnThemKhach;
         private Label lblGheChon;
         private Label lblTongTien;
         private Button btnDatVe;
