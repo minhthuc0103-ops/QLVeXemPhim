@@ -23,6 +23,7 @@ namespace QLVeXemPhim.Forms
             lblMatKhau = new Label();
             txtMatKhau = new TextBox();
             btnDangNhap = new Button();
+            btnDangKy = new Button();
             btnThoat = new Button();
             SuspendLayout();
             //
@@ -66,7 +67,7 @@ namespace QLVeXemPhim.Forms
             //
             // btnDangNhap
             //
-            btnDangNhap.Location = new Point(140, 160);
+            btnDangNhap.Location = new Point(30, 160);
             btnDangNhap.Name = "btnDangNhap";
             btnDangNhap.Size = new Size(100, 34);
             btnDangNhap.TabIndex = 2;
@@ -74,12 +75,22 @@ namespace QLVeXemPhim.Forms
             btnDangNhap.UseVisualStyleBackColor = true;
             btnDangNhap.Click += btnDangNhap_Click;
             //
+            // btnDangKy
+            //
+            btnDangKy.Location = new Point(140, 160);
+            btnDangKy.Name = "btnDangKy";
+            btnDangKy.Size = new Size(100, 34);
+            btnDangKy.TabIndex = 3;
+            btnDangKy.Text = "Đăng ký";
+            btnDangKy.UseVisualStyleBackColor = true;
+            btnDangKy.Click += btnDangKy_Click;
+            //
             // btnThoat
             //
             btnThoat.Location = new Point(250, 160);
             btnThoat.Name = "btnThoat";
             btnThoat.Size = new Size(100, 34);
-            btnThoat.TabIndex = 3;
+            btnThoat.TabIndex = 4;
             btnThoat.Text = "Thoát";
             btnThoat.UseVisualStyleBackColor = true;
             btnThoat.Click += btnThoat_Click;
@@ -96,6 +107,7 @@ namespace QLVeXemPhim.Forms
             Controls.Add(lblMatKhau);
             Controls.Add(txtMatKhau);
             Controls.Add(btnDangNhap);
+            Controls.Add(btnDangKy);
             Controls.Add(btnThoat);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
@@ -114,6 +126,7 @@ namespace QLVeXemPhim.Forms
         private Label lblMatKhau;
         private TextBox txtMatKhau;
         private Button btnDangNhap;
+        private Button btnDangKy;
         private Button btnThoat;
     }
 }
