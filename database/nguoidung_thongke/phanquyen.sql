@@ -21,7 +21,9 @@ GRANT SELECT ON QLVeXemPhim.TheLoai   TO r_khach;
 GRANT SELECT ON QLVeXemPhim.SuatChieu TO r_khach;
 
 -- Tạo user và gán role
--- TODO (Hoàng): đổi mật khẩu khi demo, chụp lại kết quả SHOW GRANTS
+-- Mat khau duoi day dung cho tai khoan demo tren may hoc tap.
+-- CREATE USER IF NOT EXISTS khong doi mat khau cua user da ton tai.
+-- Chay kiemtra.sql de xem SHOW GRANTS va luu anh ket qua demo.
 CREATE USER IF NOT EXISTS 'u_admin'@'localhost'    IDENTIFIED BY 'Admin@123';
 CREATE USER IF NOT EXISTS 'u_nhanvien'@'localhost' IDENTIFIED BY 'NhanVien@123';
 CREATE USER IF NOT EXISTS 'u_khach'@'localhost'    IDENTIFIED BY 'Khach@123';

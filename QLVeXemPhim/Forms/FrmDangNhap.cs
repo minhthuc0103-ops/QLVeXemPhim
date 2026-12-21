@@ -1,4 +1,5 @@
 using QLVeXemPhim.Data;
+using QLVeXemPhim.Forms.NguoiDung;
 
 namespace QLVeXemPhim.Forms
 {
@@ -51,6 +52,14 @@ namespace QLVeXemPhim.Forms
             Close();
         }
 
-        // TODO (Hoàng): nút "Đăng ký" -> mở form tạo KhachHang + TaiKhoan (VaiTro = 'khach')
+        private void btnDangKy_Click(object sender, EventArgs e)
+        {
+            using var form = new FrmDangKy();
+            if (form.ShowDialog(this) != DialogResult.OK) return;
+
+            txtTenDangNhap.Text = form.TenDangNhapDaDangKy;
+            txtMatKhau.Clear();
+            txtMatKhau.Focus();
+        }
     }
 }

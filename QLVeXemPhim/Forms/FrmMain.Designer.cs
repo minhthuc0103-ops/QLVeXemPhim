@@ -31,6 +31,7 @@ namespace QLVeXemPhim.Forms
             mnuThanhToan = new ToolStripMenuItem();
             mnuKhachHang = new ToolStripMenuItem();
             mnuQuanTri = new ToolStripMenuItem();
+            mnuNhanVien = new ToolStripMenuItem();
             mnuTaiKhoan = new ToolStripMenuItem();
             mnuThongKe = new ToolStripMenuItem();
             statusStrip = new StatusStrip();
@@ -121,9 +122,15 @@ namespace QLVeXemPhim.Forms
             //
             // mnuQuanTri
             //
-            mnuQuanTri.DropDownItems.AddRange(new ToolStripItem[] { mnuTaiKhoan, mnuThongKe });
+            mnuQuanTri.DropDownItems.AddRange(new ToolStripItem[] { mnuNhanVien, mnuTaiKhoan, mnuThongKe });
             mnuQuanTri.Name = "mnuQuanTri";
             mnuQuanTri.Text = "Quản trị";
+            //
+            // mnuNhanVien
+            //
+            mnuNhanVien.Name = "mnuNhanVien";
+            mnuNhanVien.Text = "Nhân viên";
+            mnuNhanVien.Click += mnuNhanVien_Click;
             //
             // mnuTaiKhoan
             //
@@ -188,6 +195,7 @@ namespace QLVeXemPhim.Forms
         private ToolStripMenuItem mnuThanhToan;
         private ToolStripMenuItem mnuKhachHang;
         private ToolStripMenuItem mnuQuanTri;
+        private ToolStripMenuItem mnuNhanVien;
         private ToolStripMenuItem mnuTaiKhoan;
         private ToolStripMenuItem mnuThongKe;
         private StatusStrip statusStrip;

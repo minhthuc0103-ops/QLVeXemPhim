@@ -50,6 +50,7 @@ namespace QLVeXemPhim.Forms
         private void mnuKhachHang_Click(object sender, EventArgs e) => MoForm<FrmKhachHang>();
 
         // ----- Quản trị (Hoàng) -----
+        private void mnuNhanVien_Click(object sender, EventArgs e) => MoForm<FrmNhanVien>();
         private void mnuTaiKhoan_Click(object sender, EventArgs e) => MoForm<FrmTaiKhoan>();
         private void mnuThongKe_Click(object sender, EventArgs e) => MoForm<FrmThongKe>();
 
